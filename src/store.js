@@ -12,10 +12,16 @@ export async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const normalizeUsers = (users) => users.map((user) => {
+  const role = typeof user.role === 'string' ? user.role.trim().toLowerCase() : '';
+  const isAdmin = role ? role === 'admin' : (user.username || '').toLowerCase() === 'admin';
+  return { ...user, role: isAdmin ? 'admin' : 'user' };
+});
+
 async function seed() {
   return {
     users: [{
-      id: 'u1', username: 'admin', passwordHash: await sha('admin123'),
+      id: 'u1', username: 'admin', role: 'admin', passwordHash: await sha256('admin123'),
       personal: { fullName: 'Admin User', email: '', phone: '', dob: '', address: '' },
       banks: [], identities: [],
     }],
@@ -29,6 +35,7 @@ const notify = () => subs.forEach((s) => s());
 export async function initDb() {
   const raw = localStorage.getItem(KEY);
   db = raw ? JSON.parse(raw) : await seed();
+  db.users = normalizeUsers(db.users);
   persist();
 }
 
@@ -43,16 +50,29 @@ export function update(fn) {
 export const useDb = () =>
   useSyncExternalStore((cb) => (subs.add(cb), () => subs.delete(cb)), () => db);
 
-export function exportJson() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
-  Object.assign(document.createElement('a'), { href: url, download: 'fintrack-data.json' }).click();
+export function exportJson(userId) {
+  const currentUser = db?.users.find((user) => user.id === userId);
+  if (!currentUser) throw new Error('Unable to export data: signed-in user was not found.');
+
+  const exportData = currentUser.role === 'admin'
+    ? db
+    : {
+      ...db,
+      users: [currentUser],
+      expenses: db.expenses.filter((expense) => expense.userId === currentUser.id),
+    };
+  const filename = currentUser.role === 'admin'
+    ? 'fintrack-data.json'
+    : `fintrack-${currentUser.username.replace(/[^a-z0-9_-]/gi, '_')}-data.json`;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: filename }).click();
   URL.revokeObjectURL(url);
 }
 
 export function importJson(text) {
   const data = JSON.parse(text);
   if (!Array.isArray(data.users) || !Array.isArray(data.expenses)) throw new Error('Invalid file');
-  db = data; persist(); notify();
+  db = { ...data, users: normalizeUsers(data.users) }; persist(); notify();
 }
 
 export const money = (n) =>

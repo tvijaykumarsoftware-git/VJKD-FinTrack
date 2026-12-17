@@ -1,9 +1,17 @@
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fa;color:#1c2333}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fa url('/finance-background.png') center / cover fixed no-repeat;color:#1c2333}
 .shell{display:flex;min-height:100vh}aside{width:210px;background:#1c2333;padding:16px;display:flex;flex-direction:column;gap:4px}
 aside h2{color:#fff;margin:0 0 12px}aside a{color:#c5cbe0;text-decoration:none;padding:8px 10px;border-radius:6px}
+.menu-icon{width:18px;height:18px;flex:none}aside a{display:flex;align-items:center;gap:10px}.menu-action{display:flex;align-items:center;justify-content:center;gap:8px}
+.brand,.login-brand{display:flex;align-items:center;justify-content:center}
+aside .brand{height:118px;margin:0 0 8px;padding:2px 0}
+.brand img{display:block;width:150px;height:auto;object-fit:contain}
+.login-brand{justify-content:center;margin:0 0 12px}
+.login-brand img{display:block;width:260px;height:auto;object-fit:contain}
+.signup-brand{display:flex;justify-content:center;margin:0 0 4px}
+.signup-brand img{display:block;width:240px;height:auto;object-fit:contain}
 aside a.active{background:#3b5bdb;color:#fff}aside .spacer{flex:1}
 aside button,.btn{background:#2b3550;color:#fff;border:0;padding:8px;border-radius:6px;cursor:pointer;text-align:center;font-size:14px}
-main{flex:1;padding:24px;max-width:1100px}.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+main{flex:1;padding:24px;max-width:1100px}main>h1{color:#fff;text-shadow:0 1px 3px #1c2333}.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.grid h2{margin:6px 0 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px;max-width:480px}.col label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 input,select{padding:8px;border:1px solid #cfd5e3;border-radius:6px;font-size:14px}
@@ -12,3 +20,33 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs .active{background:#3b5bdb;color:#fff}
 .bar-row{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;margin:8px 0}.bar{background:#eef0f5;border-radius:6px;height:12px}.bar i{display:block;height:100%;background:#3b5bdb;border-radius:6px}
 .login{max-width:340px;margin:12vh auto;display:flex;flex-direction:column;gap:10px}.err{color:#c92a2a;margin:0}
+.personal-form{max-width:760px;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-items:end}
+.form-heading,.personal-form .full-width,.form-actions{grid-column:1/-1}
+.form-heading h2{margin:0 0 4px;font-size:20px}.form-heading p{margin:0;color:#68738a;font-size:14px}
+.personal-form label{display:flex;flex-direction:column;gap:7px;color:#39445a;font-size:14px;font-weight:600}
+.required-mark{color:#c92a2a}
+.personal-form input,.personal-form textarea{width:100%;padding:10px 12px;border:1px solid #cfd5e3;border-radius:7px;font:inherit;font-weight:400;color:#1c2333}
+.personal-form textarea{resize:vertical;min-height:90px}
+.form-actions{display:flex;justify-content:flex-end;padding-top:4px}.form-actions button{min-width:132px;padding:10px 16px}
+.user-list-card{padding:20px}.user-list-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.user-list-heading h2{margin:0 0 4px;font-size:20px}.user-list-heading p{margin:0;color:#68738a;font-size:14px}
+.user-count{white-space:nowrap;padding:6px 10px;border-radius:20px;background:#eef2ff;color:#3b5bdb;font-size:13px;font-weight:600}
+.user-list-tools{display:flex;align-items:center;gap:10px}.add-user-button{display:flex;align-items:center;gap:7px}.add-user-button:disabled{cursor:not-allowed;opacity:.55}
+.action-icon{width:16px;height:16px;flex:none}.user-form{margin-top:16px}
+.user-table-wrap{overflow-x:auto}.user-list{min-width:900px}.user-list th{color:#68738a;font-weight:700;white-space:nowrap}
+.user-list td{vertical-align:middle}.user-address{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-actions{display:flex;gap:6px}.user-actions button{display:flex;align-items:center;gap:5px;padding:6px 10px}.user-edit{color:#3b5bdb;border-color:#cdd7ff}
+.user-delete{color:#c92a2a;border-color:#f1c5c5}.empty-users{text-align:center;color:#68738a;padding:20px}
+.record-list-card{padding:20px}.record-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.record-heading h2{margin:0 0 4px;font-size:20px}.record-heading p{margin:0;color:#68738a;font-size:14px}
+.record-list{min-width:760px}.record-list th{color:#68738a;font-weight:700;white-space:nowrap}.record-list td{vertical-align:middle}
+.record-form{max-width:900px;margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:end}
+.record-form label{display:flex;flex-direction:column;gap:7px;color:#39445a;font-size:14px;font-weight:600}
+.record-form input{width:100%;padding:10px 12px;border:1px solid #cfd5e3;border-radius:7px;font:inherit;font-weight:400;color:#1c2333}
+.record-form .form-heading,.record-form-actions{grid-column:1/-1}.record-form-actions{display:flex;justify-content:flex-end;gap:8px}
+.record-form-actions button{min-width:120px;padding:10px 16px}
+.expense-icon{width:16px;height:16px;flex:none}.expense-submit,.expense-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.expense-actions{display:flex;justify-content:flex-end;gap:6px;white-space:nowrap}
+.expense-edit{color:#3b5bdb;border-color:#cdd7ff}.expense-delete{color:#c92a2a;border-color:#f1c5c5}
+.signup-form{margin:8vh auto}.signup-footer{grid-column:1/-1;margin:0;text-align:center;color:#68738a;font-size:14px}.signup-footer a{color:#3b5bdb}
+@media(max-width:640px){.personal-form{grid-template-columns:minmax(0,1fr);padding:18px;gap:14px}.form-heading,.personal-form .full-width,.form-actions{grid-column:1}.user-list-heading{align-items:flex-start;flex-direction:column}.user-list-tools{justify-content:space-between;width:100%}}

@@ -3,10 +3,11 @@ import { useAuth } from '../auth';
 import { sha256, uid, update, useDb } from '../store';
 import { createEmptyPersonal, PERSONAL, PersonalFields } from '../personalFields';
 import Swal from 'sweetalert2';
+import { TablePagination, TableToolbar, useTableData } from '../components/TableControls';
 
 const TABS = ['Personal', 'Bank Details', 'Identity Proof'];
 const BANK = [['bankName', 'Bank name'], ['accountHolder', 'Account holder'], ['accountNo', 'Account number'], ['ifsc', 'IFSC / SWIFT'], ['branch', 'Branch']];
-const IDENT = [['type', 'ID type (Aadhaar, PAN, Passport...)'], ['number', 'ID number'], ['issuedOn', 'Issued on', 'date'], ['expiresOn', 'Expires on', 'date']];
+const IDENT = [['type', 'ID type', 'select', ['Aadhaar', 'PAN', 'Passport', 'Driving licence']], ['number', 'ID number'], ['issuedOn', 'Issued on', 'date'], ['expiresOn', 'Expires on', 'date']];
 
 const createEmptyBank = () => ({ bankName: '', accountHolder: '', accountNo: '', ifsc: '', branch: '' });
 
@@ -22,6 +23,7 @@ function ActionIcon({ name }) {
 function ListEditor({ userId, field, fields, title, description, recordLabel, emptyMessage }) {
   const user = useDb().users.find((item) => item.id === userId);
   const records = user[field] || [];
+  const table = useTableData(records, fields.map(([key]) => key), fields[0][0]);
   const createEmptyRecord = () => Object.fromEntries(fields.map(([key]) => [key, '']));
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -80,11 +82,12 @@ function ListEditor({ userId, field, fields, title, description, recordLabel, em
           <div><h2>{title}</h2><p>{description}</p></div>
           <button type="button" className="primary add-user-button" onClick={openAdd}><ActionIcon name="add" />Add {recordLabel}</button>
         </div>
+        <TableToolbar table={table} filterLabel={fields[0][1]} />
         <div className="user-table-wrap">
           <table className="record-list">
             <thead><tr>{fields.map(([key, label]) => <th key={key}>{label}</th>)}<th>Actions</th></tr></thead>
             <tbody>
-              {records.map((record) => (
+              {table.pageRows.map((record) => (
                 <tr key={record.id}>
                   {fields.map(([key]) => <td key={key}>{record[key]}</td>)}
                   <td><div className="user-actions">
@@ -93,18 +96,24 @@ function ListEditor({ userId, field, fields, title, description, recordLabel, em
                   </div></td>
                 </tr>
               ))}
-              {records.length === 0 && <tr><td colSpan={fields.length + 1} className="empty-users">{emptyMessage}</td></tr>}
+              {table.filteredRows.length === 0 && <tr><td colSpan={fields.length + 1} className="empty-users">{records.length === 0 ? emptyMessage : 'No matching records.'}</td></tr>}
             </tbody>
           </table>
         </div>
+        <TablePagination table={table} />
       </section>
       {formOpen && (
         <form className="card record-form" onSubmit={save}>
           <div className="form-heading"><h2>{editingId ? `Edit ${recordLabel}` : `Add ${recordLabel}`}</h2><p>All fields are required.</p></div>
-          {fields.map(([key, label, type]) => (
+          {fields.map(([key, label, type, options]) => (
             <label key={key}>
               <span>{label} <span className="required-mark" aria-hidden="true">*</span></span>
-              <input required type={type || 'text'} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+              {type === 'select'
+                ? <select required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+                  <option value="" disabled>Select {label.toLowerCase()}</option>
+                  {options.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                : <input required type={type || 'text'} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />}
             </label>
           ))}
           <div className="record-form-actions">
@@ -120,6 +129,7 @@ function ListEditor({ userId, field, fields, title, description, recordLabel, em
 function BankEditor({ userId }) {
   const user = useDb().users.find((item) => item.id === userId);
   const banks = user.banks || [];
+  const table = useTableData(banks, BANK.map(([key]) => key), BANK[0][0]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(createEmptyBank);
@@ -191,11 +201,12 @@ function BankEditor({ userId }) {
           </div>
           <button type="button" className="primary add-user-button" onClick={openAdd}><ActionIcon name="add" />Add bank</button>
         </div>
+        <TableToolbar table={table} filterLabel="Bank name" />
         <div className="user-table-wrap">
           <table className="record-list">
             <thead><tr>{BANK.map(([key, label]) => <th key={key}>{label}</th>)}<th>Actions</th></tr></thead>
             <tbody>
-              {banks.map((bank) => (
+              {table.pageRows.map((bank) => (
                 <tr key={bank.id}>
                   {BANK.map(([key]) => <td key={key}>{bank[key]}</td>)}
                   <td>
@@ -206,10 +217,11 @@ function BankEditor({ userId }) {
                   </td>
                 </tr>
               ))}
-              {banks.length === 0 && <tr><td colSpan={BANK.length + 1} className="empty-users">No bank details added yet.</td></tr>}
+              {table.filteredRows.length === 0 && <tr><td colSpan={BANK.length + 1} className="empty-users">{banks.length === 0 ? 'No bank details added yet.' : 'No matching records.'}</td></tr>}
             </tbody>
           </table>
         </div>
+        <TablePagination table={table} />
       </section>
       {formOpen && (
         <form className="card record-form" onSubmit={save}>
@@ -338,6 +350,7 @@ function PersonalUsers({ userId }) {
   const currentUser = users.find((user) => user.id === userId);
   const listedUsers = currentUser?.role === 'admin' ? users : currentUser ? [currentUser] : [];
   const canAddUsers = currentUser?.role === 'admin';
+  const table = useTableData(listedUsers, ['personal.fullName', 'username', 'role', 'personal.email', 'personal.phone', 'personal.dob', 'personal.address'], 'role');
   const editingUser = listedUsers.find((user) => user.id === editingId);
 
   const deleteUser = async (user) => {
@@ -380,17 +393,18 @@ function PersonalUsers({ userId }) {
             {canAddUsers && <button type="button" className="primary add-user-button" onClick={() => { setEditingId(null); setAdding(true); }}><ActionIcon name="add" />Add user</button>}
           </div>
         </div>
+        <TableToolbar table={table} filterLabel="Role" />
         <div className="user-table-wrap">
           <table className="user-list">
             <thead>
               <tr><th>Full name</th><th>Username</th><th>Role</th><th>Email</th><th>Phone</th><th>Date of birth</th><th>Address</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              {listedUsers.map((user) => (
+              {table.pageRows.map((user) => (
                 <tr key={user.id}>
                   <td>{user.personal.fullName || 'Not provided'}</td>
                   <td>{user.username}</td>
-                  <td>{user.role === 'admin' ? 'Admin' : 'User'}</td>
+                  <td>{user.role === 'admin' ? 'Admin' : user.role === 'customer' ? 'Customer' : 'User'}</td>
                   <td>{user.personal.email || 'Not provided'}</td>
                   <td>{user.personal.phone || 'Not provided'}</td>
                   <td>{user.personal.dob || 'Not provided'}</td>
@@ -403,10 +417,11 @@ function PersonalUsers({ userId }) {
                   </td>
                 </tr>
               ))}
-              {listedUsers.length === 0 && <tr><td colSpan="8" className="empty-users">No signed-in user details found.</td></tr>}
+              {table.filteredRows.length === 0 && <tr><td colSpan="8" className="empty-users">{listedUsers.length === 0 ? 'No signed-in user details found.' : 'No matching users.'}</td></tr>}
             </tbody>
           </table>
         </div>
+        <TablePagination table={table} />
       </section>
       {adding && canAddUsers && <AddUserForm users={users} onCancel={() => setAdding(false)} onAdded={() => { setAdding(false); logout(); }} />}
       {editingUser && <PersonalEditor key={editingUser.id} user={editingUser} onCancel={() => setEditingId(null)} onSaved={() => setEditingId(null)} />}

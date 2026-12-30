@@ -1,5 +1,6 @@
 import { useAuth } from '../auth';
 import { CATEGORIES, money, useDb } from '../store';
+import { TablePagination, TableToolbar, useTableData } from '../components/TableControls';
 
 export default function Dashboard() {
   const { userId } = useAuth();
@@ -11,7 +12,9 @@ export default function Dashboard() {
     k, label: CATEGORIES[k].label, sum: mine.filter((e) => e.category === k).reduce((s, e) => s + e.amount, 0),
   }));
   const max = Math.max(1, ...by.map((b) => b.sum));
-  const recent = [...mine].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const recent = mine.map((expense) => ({ ...expense, categoryLabel: CATEGORIES[expense.category].label }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const table = useTableData(recent, ['date', 'categoryLabel', 'title', 'sub', 'amount'], 'categoryLabel');
   return (
     <>
       <h1>Dashboard</h1>
@@ -27,10 +30,11 @@ export default function Dashboard() {
         ))}
       </div>
       <div className="card"><h3>Recent</h3>
-        <table><tbody>{recent.map((e) => (
-          <tr key={e.id}><td>{e.date}</td><td>{CATEGORIES[e.category].label} / {e.sub}</td><td>{e.title}</td><td className="r">{money(e.amount)}</td></tr>
-        ))}</tbody></table>
-        {!recent.length && <p>No expenses yet.</p>}
+        <TableToolbar table={table} filterLabel="Category" />
+        <table><thead><tr><th>Date</th><th>Category</th><th>Title</th><th className="r">Amount</th></tr></thead><tbody>{table.pageRows.map((e) => (
+          <tr key={e.id}><td>{e.date}</td><td>{e.categoryLabel} / {e.sub}</td><td>{e.title}</td><td className="r">{money(e.amount)}</td></tr>
+        ))}{table.filteredRows.length === 0 && <tr><td colSpan="4">No matching expenses.</td></tr>}</tbody></table>
+        <TablePagination table={table} />
       </div>
     </>
   );

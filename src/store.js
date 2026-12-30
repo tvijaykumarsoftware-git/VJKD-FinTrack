@@ -15,7 +15,7 @@ export async function sha256(text) {
 const normalizeUsers = (users) => users.map((user) => {
   const role = typeof user.role === 'string' ? user.role.trim().toLowerCase() : '';
   const isAdmin = role ? role === 'admin' : (user.username || '').toLowerCase() === 'admin';
-  return { ...user, role: isAdmin ? 'admin' : 'user' };
+  return { ...user, role: isAdmin ? 'admin' : role === 'customer' ? 'customer' : 'user' };
 });
 
 async function seed() {

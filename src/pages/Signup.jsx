@@ -8,6 +8,7 @@ export default function Signup() {
   const users = useDb().users;
   const navigate = useNavigate();
   const [credentials, setCredentials] = useState({ username: '', password: '' });
+  const [role, setRole] = useState('user');
   const [personal, setPersonal] = useState(createEmptyPersonal);
   const [saving, setSaving] = useState(false);
 
@@ -29,7 +30,7 @@ export default function Signup() {
       update((d) => d.users.push({
         id: uid(),
         username,
-        role: 'user',
+        role: role === 'customer' ? 'customer' : 'user',
         passwordHash,
         personal: { ...personal },
         banks: [],
@@ -66,7 +67,11 @@ export default function Signup() {
       </label>
       <label>
         <span>Role</span>
-        <input readOnly value="User (assigned automatically)" />
+        <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="admin" disabled>Admin (assigned by an administrator)</option>
+          <option value="user">User</option>
+          <option value="customer">Customer</option>
+        </select>
       </label>
       <PersonalFields personal={personal} onChange={(key, value) => setPersonal({ ...personal, [key]: value })} />
       <div className="form-actions">

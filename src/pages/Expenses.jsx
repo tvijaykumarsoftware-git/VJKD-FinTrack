@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { CATEGORIES, money, uid, update, useDb } from '../store';
 import Swal from 'sweetalert2';
+import { TablePagination, TableToolbar, useTableData } from '../components/TableControls';
 
 const blank = (cat) => ({ id: '', title: '', amount: '', date: new Date().toISOString().slice(0, 10), sub: CATEGORIES[cat].subs[0], notes: '' });
 
@@ -24,6 +25,7 @@ export default function Expenses() {
   const expenseNoun = `${cfg.label.toLowerCase()} expense`;
   const rows = useDb().expenses.filter((e) => e.userId === userId && e.category === cat)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const table = useTableData(rows, ['date', 'sub', 'title', 'notes', 'amount'], 'sub');
   const [form, setForm] = useState(blank(cat));
   const [lastCat, setLastCat] = useState(cat);
   if (lastCat !== cat) { setLastCat(cat); setForm(blank(cat)); } // reset form when switching category
@@ -78,17 +80,19 @@ export default function Expenses() {
         {form.id && <button type="button" onClick={() => setForm(blank(cat))}>Cancel</button>}
       </form>
       <div className="card">
+        <TableToolbar table={table} filterLabel="Type" />
         <table>
           <thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Notes</th><th className="r">Amount</th><th>{usesEnhancedActions ? 'Actions' : ''}</th></tr></thead>
-          <tbody>{rows.map((e) => (
+          <tbody>{table.pageRows.map((e) => (
             <tr key={e.id}><td>{e.date}</td><td>{e.sub}</td><td>{e.title}</td><td>{e.notes}</td><td className="r">{money(e.amount)}</td>
               <td className={usesEnhancedActions ? 'expense-actions' : 'r'}>
                 <button type="button" className={usesEnhancedActions ? 'expense-edit' : ''} aria-label={`Edit ${e.title}`} onClick={() => setForm({ ...e, amount: String(e.amount) })}>{usesEnhancedActions && <ExpenseIcon name="edit" />}Edit</button>{' '}
                 <button type="button" className={usesEnhancedActions ? 'expense-delete' : ''} aria-label={`Delete ${e.title}`} onClick={() => remove(e.id)}>{usesEnhancedActions && <ExpenseIcon name="delete" />}{usesEnhancedActions ? 'Delete' : 'Del'}</button>
               </td></tr>
-          ))}</tbody>
+          ))}{table.filteredRows.length === 0 && <tr><td colSpan="6">No matching expenses.</td></tr>}</tbody>
           <tfoot><tr><td colSpan="4"><b>Total</b></td><td className="r"><b>{money(rows.reduce((s, e) => s + e.amount, 0))}</b></td><td /></tr></tfoot>
         </table>
+        <TablePagination table={table} />
       </div>
     </>
   );

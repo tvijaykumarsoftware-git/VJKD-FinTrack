@@ -6,6 +6,7 @@ import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import Expenses from './pages/Expenses';
+import VJKDTube from './pages/VJKDTube';
 
 const menuIcons = {
   dashboard: <><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></>,
@@ -16,6 +17,7 @@ const menuIcons = {
   bank: <><path d="m3 9 9-6 9 6" /><path d="M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18" /></>,
   property: <><path d="M3 21h18M5 21V7l7-4 7 4v14" /><path d="M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-4h2v4" /></>,
   other: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
+  tube: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3z" /></>,
   export: <><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v4h14v-4" /></>,
   import: <><path d="M12 15V3m-5 5 5-5 5 5" /><path d="M5 17v4h14v-4" /></>,
   logout: <><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
@@ -37,6 +39,7 @@ function Layout({ children }) {
         <h2 className="brand"><img src="/fintrack-logo.png" alt="VJKD Expense Tracker" /></h2>
         <NavLink to="/"><MenuIcon name="dashboard" /><span>Dashboard</span></NavLink>
         <NavLink to="/profile"><MenuIcon name="users" /><span>User management</span></NavLink>
+        <NavLink to="/tube"><MenuIcon name="tube" /><span>VJKDTube</span></NavLink>
         {Object.entries(CATEGORIES).map(([k, c]) => <NavLink key={k} to={`/expenses/${k}`}><MenuIcon name={k} /><span>{c.label}</span></NavLink>)}
         <div className="spacer" />
         <button className="menu-action" onClick={() => exportJson(userId)}><MenuIcon name="export" /><span>Export JSON</span></button>
@@ -56,6 +59,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/tube" element={<VJKDTube />} />
         <Route path="/expenses/:cat" element={<Expenses />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
